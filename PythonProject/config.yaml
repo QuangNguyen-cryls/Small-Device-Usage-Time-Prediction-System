@@ -1,0 +1,103 @@
+# Cấu hình tập trung cho dự án Battery TTE ML System
+
+# Model hyperparameters
+model:
+  # LightGBM parameters (giảm regularization mạnh hơn để học tốt hơn)
+  lightgbm:
+    n_estimators: 2500  # Tăng từ 2000 (nhiều trees hơn)
+    learning_rate: 0.025  # Tăng từ 0.02 (học nhanh hơn)
+    num_leaves: 250  # Tăng từ 200 (phức tạp hơn)
+    subsample: 0.8  # Tăng từ 0.75 (dùng nhiều data hơn)
+    colsample_bytree: 0.8  # Tăng từ 0.75 (dùng nhiều features hơn)
+    max_depth: 11  # Tăng từ 10 (sâu hơn)
+    min_child_samples: 10  # Giảm từ 15 (linh hoạt hơn)
+    reg_alpha: 0.05  # Giảm mạnh từ 0.1 (ít regularization hơn)
+    reg_lambda: 0.05  # Giảm mạnh từ 0.1 (ít regularization hơn)
+    early_stopping_rounds: 150  # Giữ nguyên
+    random_state: 42
+  
+  # Quantile model parameters (tối ưu để đạt coverage 85-90%)
+  quantile:
+    n_estimators: 3000  # Tăng từ 2500 để coverage tốt hơn
+    learning_rate: 0.006  # Giảm từ 0.008 (học kỹ hơn)
+    num_leaves: 300  # Tăng từ 250 (phức tạp hơn)
+    max_depth: 12  # Tăng từ 11
+    subsample: 0.8  # Giảm từ 0.85 (tránh overfit)
+    colsample_bytree: 0.8  # Giảm từ 0.85 (tránh overfit)
+    min_child_samples: 10  # Giữ nguyên để intervals rộng hơn
+    reg_alpha: 0.005  # Giảm từ 0.01 để intervals rộng hơn (ít regularization)
+    reg_lambda: 0.005  # Giảm từ 0.01 để intervals rộng hơn
+    early_stopping_rounds: 200  # Tăng từ 150
+    random_state: 42
+  
+  # GradientBoosting fallback (khi không có LightGBM)
+  gradient_boosting:
+    n_estimators: 200
+    learning_rate: 0.05
+    max_depth: 5
+    subsample: 0.8
+    random_state: 42
+  
+  # Quantile GB fallback
+  quantile_gb:
+    n_estimators: 300
+    learning_rate: 0.03
+    max_depth: 5
+    subsample: 0.8
+    random_state: 42
+
+# Evaluation parameters
+evaluation:
+  cv_n_splits: 5
+  random_seed: 42
+  quantile_alpha_lo: 0.01  # Giảm từ 0.05 để intervals rộng hơn, tăng coverage
+  quantile_alpha_hi: 0.99  # Tăng từ 0.95 để intervals rộng hơn, tăng coverage
+  device_leave_out_limit: 10  # Giới hạn số device để test (để tăng tốc)
+
+# Paths
+paths:
+  artifacts: "artifacts/"
+  reports: "reports/"
+  logs: "logs/"
+  data: "src/data/"
+
+# Logging (không dùng, giữ lại để tương thích)
+# logging:
+#   level: "INFO"
+#   file: "logs/battery_ml.log"
+#   console: true
+
+# Streamlit app settings
+streamlit:
+  refresh_interval_seconds: 10
+  max_history_points: 100
+  # Validation ranges
+  validation:
+    capacity_mAh:
+      min: 100
+      max: 10000
+    age_months:
+      min: 0
+      max: 120
+    cycles:
+      min: 0
+      max: 2000
+    soc_pct:
+      min: 0
+      max: 100
+    current_mA:
+      min: 10
+      max: 5000
+    temperature_C:
+      min: -20
+      max: 80
+    voltage_V:
+      min: 2.5
+      max: 5.0
+
+# Data processing
+data:
+  missing_value_strategy: "median"  # median, mean, mode
+  outlier_detection: false  # Chưa implement
+  max_file_size_mb: 100  # Giới hạn kích thước file CSV
+

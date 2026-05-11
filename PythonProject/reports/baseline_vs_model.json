@@ -1,0 +1,5 @@
+{
+  "baseline_MAE": 7.0693568631573305,
+  "model_MAE_CV_mean": 7.677809954322727,
+  "MAE_reduction_pct": -8.606908703907875
+}
